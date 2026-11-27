@@ -11,6 +11,7 @@ import {
   EyeOff,
   ArrowRight,
 } from "lucide-react";
+import { toast } from "sonner";
 import { loginAdmin } from "@/lib/api";
 
 export default function LoginPage() {
@@ -19,7 +20,6 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogin: NonNullable<
@@ -27,11 +27,28 @@ export default function LoginPage() {
   > = async (event) => {
     event.preventDefault();
 
-    setError("");
+    if (!email.trim() || !password) {
+      toast.error("Data login belum lengkap", {
+        description: "Silakan isi alamat email dan kata sandi.",
+      });
+      return;
+    }
+
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(email.trim())) {
+      toast.error("Format email tidak valid", {
+        description: "Periksa kembali alamat email yang dimasukkan.",
+      });
+      return;
+    }
+
+    if (loading) return;
+
     setLoading(true);
 
     try {
-      const result = await loginAdmin(email, password);
+      const result = await loginAdmin(email.trim(), password);
 
       sessionStorage.setItem("admin_token", result.data.token);
       sessionStorage.setItem(
@@ -39,13 +56,18 @@ export default function LoginPage() {
         JSON.stringify(result.data.admin)
       );
 
+      toast.success("Login berhasil", {
+        description: "Anda berhasil masuk ke dashboard administrator.",
+      });
+
       router.push("/dashboard");
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Terjadi kesalahan yang tidak terduga."
-      );
+      toast.error("Login gagal", {
+        description:
+          err instanceof Error
+            ? err.message
+            : "Terjadi kesalahan yang tidak terduga.",
+      });
     } finally {
       setLoading(false);
     }
@@ -81,7 +103,11 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form
+              onSubmit={handleLogin}
+              noValidate
+              className="space-y-4"
+            >
               {/* Email */}
               <div>
                 <label
@@ -103,9 +129,9 @@ export default function LoginPage() {
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="Masukkan alamat email"
-                    required
                     autoComplete="username"
-                    className="w-full rounded-xl border border-[#DCE4EF] bg-[#F9FBFE] py-3.5 pl-11 pr-4 text-sm text-[#203A5C] outline-none transition placeholder:text-[#9AA8BA] hover:border-[#AABBD1] focus:border-[#315F99] focus:bg-white focus:ring-4 focus:ring-[#315F99]/10"
+                    disabled={loading}
+                    className="w-full rounded-xl border border-[#DCE4EF] bg-[#F9FBFE] py-3.5 pl-11 pr-4 text-sm text-[#203A5C] outline-none transition placeholder:text-[#9AA8BA] hover:border-[#AABBD1] focus:border-[#315F99] focus:bg-white focus:ring-4 focus:ring-[#315F99]/10 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -131,20 +157,21 @@ export default function LoginPage() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="Masukkan kata sandi"
-                    required
                     autoComplete="current-password"
-                    className="w-full rounded-xl border border-[#DCE4EF] bg-[#F9FBFE] py-3.5 pl-11 pr-12 text-sm text-[#203A5C] outline-none transition placeholder:text-[#9AA8BA] hover:border-[#AABBD1] focus:border-[#315F99] focus:bg-white focus:ring-4 focus:ring-[#315F99]/10"
+                    disabled={loading}
+                    className="w-full rounded-xl border border-[#DCE4EF] bg-[#F9FBFE] py-3.5 pl-11 pr-12 text-sm text-[#203A5C] outline-none transition placeholder:text-[#9AA8BA] hover:border-[#AABBD1] focus:border-[#315F99] focus:bg-white focus:ring-4 focus:ring-[#315F99]/10 disabled:cursor-not-allowed disabled:opacity-60"
                   />
 
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    disabled={loading}
                     aria-label={
                       showPassword
                         ? "Sembunyikan kata sandi"
                         : "Tampilkan kata sandi"
                     }
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8494AA] transition hover:text-[#183B69]"
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8494AA] transition hover:text-[#183B69] disabled:cursor-not-allowed"
                   >
                     {showPassword ? (
                       <EyeOff size={18} />
@@ -154,16 +181,6 @@ export default function LoginPage() {
                   </button>
                 </div>
               </div>
-
-              {/* Error */}
-              {error && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-                >
-                  {error}
-                </div>
-              )}
 
               {/* Submit */}
               <button
