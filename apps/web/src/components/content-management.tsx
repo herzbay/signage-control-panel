@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  useEffect,
-  useState,
-  type ComponentProps,
-} from "react";
+import { useEffect, useState } from "react";
 import {
   Plus,
   Pencil,
@@ -15,7 +11,9 @@ import {
   Video,
   FileText,
   Upload,
+  AlertTriangle,
 } from "lucide-react";
+import { toast } from "sonner";
 
 import {
   createTextContent,
@@ -25,8 +23,6 @@ import {
   uploadContent,
   type Content,
 } from "@/lib/api";
-
-import { useToast } from "@/components/toast-provider";
 
 type ContentManagementProps = {
   contents: Content[];
@@ -43,10 +39,9 @@ export default function ContentManagement({
   loading,
   onRefresh,
 }: ContentManagementProps) {
-  const { showToast } = useToast();
-
   const [modalOpen, setModalOpen] = useState(false);
   const [editingContent, setEditingContent] = useState<Content | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<Content | null>(null);
 
   const [judul, setJudul] = useState("");
   const [tipe, setTipe] = useState<ContentType>("image");
@@ -56,7 +51,6 @@ export default function ContentManagement({
   const [previewUrls, setPreviewUrls] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
-  const [error, setError] = useState("");
 
   // Mengambil URL sementara untuk pratinjau media.
   useEffect(() => {
@@ -110,7 +104,6 @@ export default function ContentManagement({
     setTextContent("");
     setSelectedFile(null);
     setEditingContent(null);
-    setError("");
   }
 
   function openCreateModal() {
@@ -143,43 +136,32 @@ export default function ContentManagement({
     resetForm();
   }
 
-  const handleSubmit: NonNullable<
-    ComponentProps<"form">["onSubmit"]
-  > = async (event) => {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const token = sessionStorage.getItem("admin_token");
 
     if (!token) {
-      const message = "Sesi masuk tidak ditemukan. Silakan masuk kembali.";
-      setError(message);
-      showToast(message, "error");
+      toast.error("Sesi masuk tidak ditemukan. Silakan masuk kembali.");
       return;
     }
 
     if (!judul.trim()) {
-      const message = "Judul konten wajib diisi.";
-      setError(message);
-      showToast(message, "error");
+      toast.error("Judul konten wajib diisi.");
       return;
     }
 
     if (!editingContent && tipe !== "text" && !selectedFile) {
-      const message = "Silakan pilih berkas yang akan diunggah.";
-      setError(message);
-      showToast(message, "error");
+      toast.error("Silakan pilih berkas yang akan diunggah.");
       return;
     }
 
     if (tipe === "text" && !textContent.trim()) {
-      const message = "Isi konten teks wajib diisi.";
-      setError(message);
-      showToast(message, "error");
+      toast.error("Isi konten teks wajib diisi.");
       return;
     }
 
     setSaving(true);
-    setError("");
 
     try {
       if (editingContent) {
@@ -204,7 +186,7 @@ export default function ContentManagement({
           )
         );
 
-        showToast("Konten berhasil diperbarui.");
+        toast.success("Konten berhasil diperbarui.");
       } else if (tipe === "text") {
         const newContent = await createTextContent(token, {
           judul: judul.trim(),
@@ -216,7 +198,7 @@ export default function ContentManagement({
 
         setContents((current) => [newContent, ...current]);
 
-        showToast("Konten teks berhasil ditambahkan.");
+        toast.success("Konten teks berhasil ditambahkan.");
       } else if (selectedFile) {
         const newContent = await uploadContent(
           token,
@@ -226,7 +208,7 @@ export default function ContentManagement({
 
         setContents((current) => [newContent, ...current]);
 
-        showToast(
+        toast.success(
           tipe === "image"
             ? "Gambar berhasil diunggah."
             : "Video berhasil diunggah."
@@ -241,31 +223,25 @@ export default function ContentManagement({
           ? err.message
           : "Gagal menyimpan konten. Silakan periksa kembali data dan koneksi Anda.";
 
-      setError(message);
-      showToast(message, "error");
+      toast.error(message);
     } finally {
       setSaving(false);
     }
-  };
+  }
 
-  async function handleDelete(content: Content) {
-    const confirmed = window.confirm(
-      `Apakah Anda yakin ingin menghapus konten "${content.judul}"?`
-    );
+  async function handleDelete() {
+    if (!confirmDelete) return;
 
-    if (!confirmed) return;
-
+    const content = confirmDelete;
     const token = sessionStorage.getItem("admin_token");
 
     if (!token) {
-      const message = "Sesi masuk tidak ditemukan. Silakan masuk kembali.";
-      setError(message);
-      showToast(message, "error");
+      toast.error("Sesi masuk tidak ditemukan. Silakan masuk kembali.");
+      setConfirmDelete(null);
       return;
     }
 
     setDeletingId(content.id);
-    setError("");
 
     try {
       await deleteContent(token, content.id);
@@ -280,15 +256,15 @@ export default function ContentManagement({
         return updated;
       });
 
-      showToast("Konten berhasil dihapus.");
+      setConfirmDelete(null);
+      toast.success("Konten berhasil dihapus.");
     } catch (err) {
       const message =
         err instanceof Error
           ? err.message
           : "Gagal menghapus konten. Silakan coba kembali.";
 
-      setError(message);
-      showToast(message, "error");
+      toast.error(message);
     } finally {
       setDeletingId(null);
     }
@@ -315,14 +291,16 @@ export default function ContentManagement({
 
   return (
     <>
-      <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="flex flex-col gap-3 border-b border-zinc-200 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-zinc-800">
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        {/* Header */}
+        <div className="flex flex-col gap-3 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold text-zinc-900 dark:text-white">
+            <h2 className="text-lg font-semibold text-[#10294B]">
               Pengelolaan Konten
             </h2>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
-              Kelola gambar, video, dan teks untuk ditampilkan pada perangkat signage.
+            <p className="mt-1 text-sm text-slate-500">
+              Kelola gambar, video, dan teks untuk ditampilkan pada perangkat
+              signage.
             </p>
           </div>
 
@@ -331,7 +309,7 @@ export default function ContentManagement({
               type="button"
               onClick={onRefresh}
               disabled={loading}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw
                 size={16}
@@ -343,7 +321,7 @@ export default function ContentManagement({
             <button
               type="button"
               onClick={openCreateModal}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#183B69] px-3 py-2 text-sm font-medium text-white transition hover:bg-[#10294B]"
             >
               <Plus size={17} />
               Tambah Konten
@@ -351,24 +329,22 @@ export default function ContentManagement({
           </div>
         </div>
 
-        {error && !modalOpen && (
-          <div className="mx-5 mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-            {error}
-          </div>
-        )}
-
+        {/* Content list */}
         <div className="p-5">
           {loading ? (
-            <div className="py-12 text-center text-sm text-zinc-500">
-              Memuat data konten...
+            <div className="flex flex-col items-center justify-center py-12">
+              <RefreshCw size={25} className="animate-spin text-[#183B69]" />
+              <p className="mt-3 text-sm text-slate-500">
+                Memuat data konten...
+              </p>
             </div>
           ) : contents.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center">
-              <FileText size={36} className="mb-3 text-zinc-400" />
-              <p className="font-medium text-zinc-700 dark:text-zinc-200">
-                Belum ada konten
-              </p>
-              <p className="mt-1 text-sm text-zinc-500">
+              <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <FileText size={30} />
+              </div>
+              <p className="font-medium text-[#10294B]">Belum ada konten</p>
+              <p className="mt-1 text-sm text-slate-500">
                 Tambahkan gambar, video, atau teks untuk memulai.
               </p>
             </div>
@@ -377,9 +353,10 @@ export default function ContentManagement({
               {contents.map((content) => (
                 <article
                   key={content.id}
-                  className="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700"
+                  className="overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-sm"
                 >
-                  <div className="flex aspect-video items-center justify-center overflow-hidden bg-zinc-100 dark:bg-zinc-800">
+                  {/* Preview */}
+                  <div className="flex aspect-video items-center justify-center overflow-hidden bg-slate-100">
                     {content.tipe === "image" && previewUrls[content.id] ? (
                       <img
                         src={previewUrls[content.id]}
@@ -397,16 +374,16 @@ export default function ContentManagement({
                       <div className="max-h-full w-full overflow-hidden p-5 text-center">
                         <FileText
                           size={28}
-                          className="mx-auto mb-2 text-zinc-400"
+                          className="mx-auto mb-2 text-slate-400"
                         />
-                        <p className="line-clamp-4 whitespace-pre-wrap break-words text-sm text-zinc-700 dark:text-zinc-200">
+                        <p className="line-clamp-4 whitespace-pre-wrap break-words text-sm text-slate-700">
                           {typeof content.payload?.text === "string"
                             ? content.payload.text
                             : "Tidak ada isi teks."}
                         </p>
                       </div>
                     ) : (
-                      <div className="flex flex-col items-center gap-2 text-zinc-400">
+                      <div className="flex flex-col items-center gap-2 text-slate-400">
                         {getContentIcon(content.tipe)}
                         <span className="text-xs">
                           Pratinjau tidak tersedia
@@ -415,28 +392,30 @@ export default function ContentManagement({
                     )}
                   </div>
 
+                  {/* Content information */}
                   <div className="p-4">
                     <div className="mb-3 flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <h3 className="truncate font-semibold text-zinc-900 dark:text-white">
+                        <h3 className="truncate font-semibold text-[#10294B]">
                           {content.judul}
                         </h3>
-                        <p className="mt-1 text-xs text-zinc-500">
+                        <p className="mt-1 text-xs text-slate-500">
                           {formatDate(content.created_at)}
                         </p>
                       </div>
 
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-zinc-100 px-2.5 py-1 text-xs font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
                         {getContentIcon(content.tipe)}
                         {getContentTypeLabel(content.tipe)}
                       </span>
                     </div>
 
-                    <div className="flex gap-2 border-t border-zinc-100 pt-3 dark:border-zinc-800">
+                    {/* Actions */}
+                    <div className="flex gap-2 border-t border-slate-100 pt-3">
                       <button
                         type="button"
                         onClick={() => openEditModal(content)}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-zinc-300 px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                       >
                         <Pencil size={15} />
                         Ubah
@@ -444,9 +423,9 @@ export default function ContentManagement({
 
                       <button
                         type="button"
-                        onClick={() => void handleDelete(content)}
+                        onClick={() => setConfirmDelete(content)}
                         disabled={deletingId === content.id}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:hover:bg-red-950/30"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <Trash2 size={15} />
                         {deletingId === content.id
@@ -464,14 +443,14 @@ export default function ContentManagement({
 
       {/* Modal tambah dan ubah konten */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-          <div className="my-auto w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-zinc-900">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#10294B]/50 p-4 backdrop-blur-sm">
+          <div className="my-auto w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
             <div className="mb-5 flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-semibold text-zinc-900 dark:text-white">
+                <h3 className="text-lg font-semibold text-[#10294B]">
                   {editingContent ? "Ubah Konten" : "Tambah Konten"}
                 </h3>
-                <p className="mt-1 text-sm text-zinc-500">
+                <p className="mt-1 text-sm text-slate-500">
                   {editingContent
                     ? "Perbarui informasi konten."
                     : "Tambahkan konten baru ke sistem signage."}
@@ -482,7 +461,7 @@ export default function ContentManagement({
                 type="button"
                 onClick={closeModal}
                 disabled={saving}
-                className="rounded-lg p-2 text-zinc-500 transition hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 disabled:opacity-50"
               >
                 <X size={20} />
               </button>
@@ -492,7 +471,7 @@ export default function ContentManagement({
               <div>
                 <label
                   htmlFor="content-title"
-                  className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+                  className="mb-1.5 block text-sm font-medium text-slate-700"
                 >
                   Judul Konten
                 </label>
@@ -505,7 +484,7 @@ export default function ContentManagement({
                   maxLength={200}
                   required
                   placeholder="Masukkan judul konten"
-                  className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#183B69] focus:ring-2 focus:ring-[#183B69]/10"
                 />
               </div>
 
@@ -513,7 +492,7 @@ export default function ContentManagement({
                 <div>
                   <label
                     htmlFor="content-type"
-                    className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+                    className="mb-1.5 block text-sm font-medium text-slate-700"
                   >
                     Jenis Konten
                   </label>
@@ -521,10 +500,11 @@ export default function ContentManagement({
                   <select
                     id="content-type"
                     value={tipe}
-                    onChange={(event) =>
-                      setTipe(event.target.value as ContentType)
-                    }
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none focus:border-blue-500 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                    onChange={(event) => {
+                      setTipe(event.target.value as ContentType);
+                      setSelectedFile(null);
+                    }}
+                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#183B69] focus:ring-2 focus:ring-[#183B69]/10"
                   >
                     <option value="image">Gambar</option>
                     <option value="video">Video</option>
@@ -537,7 +517,7 @@ export default function ContentManagement({
                 <div>
                   <label
                     htmlFor="content-text"
-                    className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+                    className="mb-1.5 block text-sm font-medium text-slate-700"
                   >
                     Isi Konten
                   </label>
@@ -549,31 +529,33 @@ export default function ContentManagement({
                     rows={5}
                     required
                     placeholder="Masukkan teks yang akan ditampilkan pada perangkat signage..."
-                    className="w-full resize-y rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm text-zinc-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-zinc-700 dark:bg-zinc-950 dark:text-white"
+                    className="w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#183B69] focus:ring-2 focus:ring-[#183B69]/10"
                   />
                 </div>
               ) : !editingContent ? (
                 <div>
                   <label
                     htmlFor="content-file"
-                    className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300"
+                    className="mb-1.5 block text-sm font-medium text-slate-700"
                   >
                     Berkas {tipe === "image" ? "Gambar" : "Video"}
                   </label>
 
                   <label
                     htmlFor="content-file"
-                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 px-4 py-8 text-center transition hover:border-blue-500 dark:border-zinc-700"
+                    className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 px-4 py-8 text-center transition hover:border-[#183B69] hover:bg-slate-50"
                   >
-                    <Upload size={26} className="mb-2 text-zinc-400" />
+                    <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-[#183B69]">
+                      <Upload size={24} />
+                    </div>
 
-                    <span className="text-sm font-medium text-zinc-700 dark:text-zinc-200">
+                    <span className="text-sm font-medium text-slate-700">
                       {selectedFile
                         ? selectedFile.name
                         : "Klik untuk memilih berkas"}
                     </span>
 
-                    <span className="mt-1 text-xs text-zinc-500">
+                    <span className="mt-1 text-xs text-slate-500">
                       {tipe === "image"
                         ? "JPEG, PNG, WEBP, atau GIF"
                         : "MP4, WEBM, atau MOV"}
@@ -595,23 +577,18 @@ export default function ContentManagement({
                   />
                 </div>
               ) : (
-                <p className="rounded-lg bg-zinc-50 p-3 text-sm text-zinc-500 dark:bg-zinc-800">
-                  Berkas media tidak diganti. Hanya judul konten yang dapat diperbarui.
+                <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-500">
+                  Berkas media tidak diganti. Hanya judul konten yang dapat
+                  diperbarui.
                 </p>
               )}
 
-              {error && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/30 dark:text-red-300">
-                  {error}
-                </div>
-              )}
-
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
                 <button
                   type="button"
                   onClick={closeModal}
                   disabled={saving}
-                  className="rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Batal
                 </button>
@@ -619,7 +596,7 @@ export default function ContentManagement({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#183B69] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#10294B] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {saving
                     ? "Menyimpan..."
@@ -629,6 +606,61 @@ export default function ContentManagement({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal konfirmasi hapus */}
+      {confirmDelete && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#10294B]/50 p-4 backdrop-blur-sm">
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-content-title"
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+          >
+            <div className="flex items-start gap-4">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <AlertTriangle size={23} />
+              </div>
+
+              <div className="min-w-0">
+                <h3
+                  id="delete-content-title"
+                  className="text-lg font-semibold text-[#10294B]"
+                >
+                  Hapus Konten?
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Apakah Anda yakin ingin menghapus konten{" "}
+                  <span className="font-semibold text-slate-800">
+                    &quot;{confirmDelete.judul}&quot;
+                  </span>
+                  ? Tindakan ini tidak dapat dibatalkan.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(null)}
+                disabled={deletingId !== null}
+                className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleDelete()}
+                disabled={deletingId !== null}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Trash2 size={15} />
+                {deletingId !== null ? "Menghapus..." : "Ya, Hapus"}
+              </button>
+            </div>
           </div>
         </div>
       )}
