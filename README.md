@@ -1,4 +1,3 @@
-
 # 📺 Signage Control Panel
 
 <p align="center">
@@ -16,37 +15,43 @@
   <img src="https://img.shields.io/badge/Socket.IO-010101?style=for-the-badge&logo=socketdotio&logoColor=white" alt="Socket.IO" />
 </p>
 
----
-
 ## 📖 Tentang Proyek
 
-**Signage Control Panel** merupakan aplikasi pengelolaan *Digital Signage* berbasis web yang memungkinkan administrator mengelola perangkat signage dan konten yang ditampilkan melalui satu dashboard terpusat.
+**Signage Control Panel** merupakan aplikasi pengelolaan Digital Signage berbasis web yang memungkinkan administrator mengelola perangkat signage dan konten yang ditampilkan melalui satu dashboard terpusat.
 
-Aplikasi ini dibangun menggunakan arsitektur *client-server* dengan **Next.js** sebagai frontend, **Express.js** sebagai backend, **Supabase PostgreSQL** sebagai database, serta **Socket.IO** untuk komunikasi real-time antara server, dashboard administrator, dan perangkat signage.
+Aplikasi dibangun menggunakan arsitektur **client-server** dengan Next.js sebagai frontend, Express.js sebagai backend, Supabase PostgreSQL sebagai database, serta Socket.IO untuk komunikasi real-time antara server, dashboard administrator, dan perangkat signage.
 
-Selain dashboard administrator, aplikasi menyediakan halaman simulasi *device client* yang menampilkan konten gambar, video, dan teks berdasarkan playlist yang telah ditetapkan untuk masing-masing perangkat.
+Selain dashboard administrator, aplikasi menyediakan halaman simulasi Device Client yang menampilkan konten gambar, video, dan teks berdasarkan konten yang telah ditetapkan untuk masing-masing perangkat.
+
+---
 
 ## 🖥️ Tampilan Aplikasi
 
-### 1. Dashboard Administrator
+### 1. Login Administrator
+
+Halaman autentikasi untuk administrator sebelum mengakses dashboard pengelolaan signage.
+
+![Login Administrator](docs/screenshots/login.png)
+
+### 2. Dashboard Administrator
 
 Menampilkan ringkasan jumlah perangkat, status koneksi perangkat, dan jumlah konten yang tersimpan.
 
 ![Dashboard Administrator](docs/screenshots/dashboard.png)
 
-### 2. Pengelolaan Perangkat
+### 3. Pengelolaan Perangkat
 
 Memungkinkan administrator menambahkan, melihat, mengubah, dan menghapus perangkat serta mengatur konten yang ditampilkan pada masing-masing perangkat.
 
 ![Pengelolaan Perangkat](docs/screenshots/device-management.png)
 
-### 3. Pengelolaan Konten
+### 4. Pengelolaan Konten
 
 Memungkinkan administrator mengelola konten berupa gambar, video, dan teks, termasuk mengunggah file media dan melihat pratinjau konten.
 
 ![Pengelolaan Konten](docs/screenshots/content-management.png)
 
-### 4. Simulasi Device Client
+### 5. Simulasi Device Client
 
 Halaman tampilan perangkat signage yang menayangkan konten berdasarkan playlist yang telah ditetapkan dan memperbarui konten secara otomatis ketika menerima pemberitahuan dari server.
 
@@ -57,13 +62,15 @@ Halaman tampilan perangkat signage yang menayangkan konten berdasarkan playlist 
 ## ✨ Fitur Utama
 
 ### 📊 Dashboard Administrator
+
 - Menampilkan total perangkat yang terdaftar.
 - Menampilkan jumlah perangkat yang sedang online dan offline.
 - Menampilkan total konten yang tersimpan.
 - Memantau perubahan status perangkat secara real-time tanpa perlu memuat ulang halaman.
-- Menyediakan fitur autentikasi administrator.
+- Menyediakan autentikasi administrator menggunakan JWT.
 
 ### 🖥️ Pengelolaan Perangkat
+
 - Menambahkan perangkat signage baru.
 - Melihat daftar perangkat yang terdaftar.
 - Mengubah informasi perangkat, seperti nama dan lokasi.
@@ -72,6 +79,7 @@ Halaman tampilan perangkat signage yang menayangkan konten berdasarkan playlist 
 - Mengatur penugasan konten untuk masing-masing perangkat.
 
 ### 🖼️ Pengelolaan Konten
+
 - Menambahkan, melihat, mengubah, dan menghapus konten.
 - Mendukung konten berupa gambar, video, dan teks.
 - Mengunggah file gambar dan video.
@@ -80,7 +88,8 @@ Halaman tampilan perangkat signage yang menayangkan konten berdasarkan playlist 
 - Menggunakan Signed URL untuk mengakses file media dari penyimpanan privat.
 
 ### 🔄 Komunikasi Real-Time
-- Menggunakan Socket.IO untuk komunikasi antara server dan perangkat.
+
+- Menggunakan Socket.IO untuk komunikasi antara server, dashboard, dan perangkat.
 - Registrasi perangkat ketika koneksi berhasil dibuat.
 - Mengirim heartbeat setiap 30 detik.
 - Memperbarui status perangkat menjadi online atau offline secara otomatis.
@@ -88,6 +97,7 @@ Halaman tampilan perangkat signage yang menayangkan konten berdasarkan playlist 
 - Mendukung koneksi ulang dan registrasi ulang perangkat setelah koneksi terputus.
 
 ### 📺 Simulasi Device Client
+
 - Menampilkan konten yang telah ditetapkan untuk perangkat tertentu.
 - Mendukung tampilan gambar, video, dan teks.
 - Mengganti konten gambar dan teks setiap 10 detik.
@@ -95,6 +105,7 @@ Halaman tampilan perangkat signage yang menayangkan konten berdasarkan playlist 
 - Memperbarui playlist secara otomatis ketika menerima event dari server.
 - Mempertahankan posisi konten yang sedang ditampilkan apabila konten tersebut masih tersedia.
 - Memperbarui Signed URL secara berkala.
+- Mendukung mode fullscreen.
 
 ---
 
@@ -102,74 +113,84 @@ Halaman tampilan perangkat signage yang menayangkan konten berdasarkan playlist 
 
 | Teknologi | Kegunaan |
 |---|---|
-| Next.js | Framework frontend |
+| Next.js | Framework frontend dan routing aplikasi web |
 | React | Pembangunan antarmuka pengguna |
 | TypeScript | Bahasa pemrograman frontend dan backend |
 | Tailwind CSS | Styling antarmuka |
 | Node.js | Lingkungan eksekusi backend |
 | Express.js | Pembangunan REST API |
-| Supabase PostgreSQL | Penyimpanan dan pengelolaan database |
+| Supabase PostgreSQL | Database relasional |
 | Supabase Storage | Penyimpanan file gambar dan video |
 | Socket.IO | Komunikasi real-time |
 | JSON Web Token (JWT) | Autentikasi administrator |
 | Zod | Validasi data |
-| bcrypt | Hashing kata sandi |
+| bcryptjs | Hashing kata sandi |
 | Lucide React | Ikon antarmuka |
 
 ---
 
 ## 🏗️ Arsitektur Sistem
 
-Aplikasi menggunakan arsitektur *client-server* dengan pemisahan antara frontend, backend, database, dan perangkat signage.
+Aplikasi menggunakan arsitektur client-server dengan pemisahan antara frontend, backend, database, media storage, dan perangkat signage.
 
 ```text
-                  ┌───────────────────────┐
-                  │   Admin Dashboard     │
-                  │       Next.js         │
-                  └───────────┬───────────┘
-                              │
-                         REST API
-                              │
-                  ┌───────────▼───────────┐
-                  │     Backend API       │
-                  │   Express + Node.js   │
-                  │                       │
-                  │  JWT Authentication   │
-                  │  REST API             │
-                  │  Socket.IO Server     │
-                  └───────┬────────┬──────┘
+                   ┌────────────────────────┐
+                   │   Admin Dashboard    │
+                   │       Next.js        │
+                   │       Vercel         │
+                   └───────────┬──────────┘
+                               │
+                          REST API
+                               │
+                   ┌───────────▼──────────┐
+                   │     Backend API      │
+                   │   Express + Node.js  │
+                   │      Railway         │
+                   │                     │
+                   │  JWT Authentication  │
+                   │  REST API           │
+                   │  Socket.IO Server   │
+                   └──────┬────────┬──────┘
                           │        │
-                    Database    WebSocket
-                    & Storage      │
+                   Database &     WebSocket
+                   Storage          │
                           │        │
-                  ┌───────▼───┐ ┌──▼────────────────┐
-                  │ Supabase  │ │  Device Client    │
-                  │           │ │     Next.js       │
-                  │ Postgres  │ │                   │
-                  │ Storage   │ │  Socket.IO Client │
-                  └───────────┘ └───────────────────┘
+                 ┌────────▼────┐ ┌──▼────────────────┐
+                 │  Supabase   │ │  Device Client    │
+                 │             │ │     Next.js       │
+                 │ PostgreSQL  │ │                  │
+                 │   Storage   │ │  Socket.IO Client│
+                 └─────────────┘ └───────────────────┘
 ```
+
+### 🌍 Deployment Architecture
+
+| Komponen | Platform | Fungsi |
+|---|---|---|
+| Frontend | Vercel | Hosting aplikasi web Next.js |
+| Backend | Railway | Menjalankan Express REST API dan Socket.IO |
+| Database | Supabase | Database PostgreSQL |
+| Media Storage | Supabase Storage | Menyimpan file media secara privat |
+| Realtime Connection | Socket.IO | Komunikasi status perangkat dan pembaruan playlist |
 
 ### 🔄 Alur Komunikasi Real-Time
 
-1. Device client membuat koneksi ke server menggunakan Socket.IO.
+1. Device Client membuat koneksi ke server menggunakan Socket.IO.
 2. Perangkat mengirim event `device:register` beserta ID perangkat.
 3. Server memvalidasi perangkat melalui database Supabase.
 4. Jika valid, perangkat bergabung ke room khusus berdasarkan ID perangkat.
 5. Server memperbarui status perangkat menjadi online.
-6. Device client mengirim heartbeat setiap 30 detik.
+6. Device Client mengirim heartbeat setiap 30 detik.
 7. Jika koneksi perangkat terputus, server memperbarui status perangkat menjadi offline ketika seluruh koneksi perangkat tersebut sudah terputus.
 8. Server mengirim event `device:status` kepada dashboard administrator.
 9. Ketika konten yang digunakan perangkat berubah atau dihapus, server mengirim event `device:playlist:updated` kepada perangkat terkait.
-10. Device client menerima pemberitahuan tersebut dan mengambil ulang playlist melalui REST API tanpa perlu memuat ulang halaman.
+10. Device Client menerima pemberitahuan tersebut dan mengambil ulang playlist melalui REST API tanpa perlu memuat ulang halaman.
 
 ---
 
 ## 🗄️ Struktur Database
 
 Aplikasi menggunakan **Supabase PostgreSQL** sebagai database utama.
-
-Berikut tabel yang digunakan:
 
 | Nama Tabel | Deskripsi |
 |---|---|
@@ -205,6 +226,7 @@ Menyimpan informasi konten yang akan ditampilkan, meliputi:
 - `updated_at`
 
 Tipe konten yang didukung:
+
 - `image`
 - `video`
 - `text`
@@ -217,31 +239,32 @@ Tipe konten yang didukung:
 signage-control-panel/
 │
 ├── apps/
-│   │
 │   ├── server/
-│   │   └── src/
-│   │       ├── config/
-│   │       ├── controllers/
-│   │       ├── middleware/
-│   │       ├── routes/
-│   │       ├── services/
-│   │       ├── socket/
-│   │       ├── app.ts
-│   │       └── server.ts
-│   │
-│   └── web/
-│       └── src/
-│           ├── app/
-│           │   ├── login/
-│           │   ├── dashboard/
-│           │   ├── device/
-│           │   └── layout.tsx
-│           │
-│           ├── components/
-│           └── lib/
-│
+│   │   ├── src/
+│   │   │   ├── config/
+│   │   │   ├── controllers/
+│   │   │   ├── middleware/
+│   │   │   ├── routes/
+││   │   │   ├── services/
+││   │   │   ├── sockets/
+││   │   │   └── index.ts
+││   │   ├── package.json
+││   │   └── tsconfig.json
+││   │
+││   └── web/
+││       ├── src/
+││       │   ├── app/
+││       │   │   ├── login/
+││       │   │   ├── dashboard/
+││       │   │   ├── device/
+││       │   │   └── layout.tsx
+││       │   ├── components/
+││       │   ├── lib/
+││       │   └── package.json
+││
 ├── docs/
 │   └── screenshots/
+│       ├── login.png
 │       ├── dashboard.png
 │       ├── device-management.png
 │       ├── content-management.png
@@ -252,7 +275,7 @@ signage-control-panel/
 
 ---
 
-## 🚀 Instalasi dan Menjalankan Aplikasi
+## 🚀 Instalasi dan Menjalankan Aplikasi Secara Lokal
 
 ### 📋 Prasyarat
 
@@ -284,19 +307,21 @@ Backend menggunakan Supabase Admin Client untuk mengakses database dan Storage s
 
 ### 3. Konfigurasi Environment Variables
 
-Buat file `.env` di dalam folder `apps/server/`.
+#### Backend
 
-Isi variabel lingkungan backend sesuai konfigurasi proyek:
+Buat file `.env` di dalam folder `apps/server/`.
 
 ```env
 PORT=5000
 SUPABASE_URL=your_supabase_project_url
-SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+SUPABASE_SECRET_KEY=your_supabase_secret_key
+JWT_SECRET=your_jwt_secret
+WEB_ORIGIN=http://localhost:3000
 ```
 
-> Sesuaikan nama variabel dengan konfigurasi aktual pada backend.
+#### Frontend
 
-Buat file `.env.local` di dalam folder `apps/web/`:
+Buat file `.env.local` di dalam folder `apps/web/`.
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:5000
@@ -304,8 +329,6 @@ NEXT_PUBLIC_SOCKET_URL=http://localhost:5000
 ```
 
 ### 4. Instalasi Dependencies Backend
-
-Buka terminal pertama:
 
 ```bash
 cd apps/server
@@ -315,7 +338,7 @@ npm install
 
 ### 5. Instalasi Dependencies Frontend
 
-Buka terminal kedua:
+Buka terminal baru:
 
 ```bash
 cd apps/web
@@ -325,7 +348,7 @@ npm install
 
 ### 6. Menjalankan Backend
 
-Jalankan perintah berikut pada terminal backend:
+Pada terminal backend:
 
 ```bash
 npm run dev
@@ -335,7 +358,7 @@ Backend API dan Socket.IO server akan berjalan menggunakan port yang telah dikon
 
 ### 7. Menjalankan Frontend
 
-Jalankan perintah berikut pada terminal frontend:
+Pada terminal frontend:
 
 ```bash
 npm run dev
@@ -346,6 +369,71 @@ Frontend Next.js dapat diakses melalui:
 ```text
 http://localhost:3000
 ```
+
+---
+
+## ☁️ Deployment
+
+Aplikasi di-deploy menggunakan Vercel untuk frontend dan Railway untuk backend, sedangkan Supabase digunakan untuk database dan media storage.
+
+### 1. Frontend Deployment — Vercel
+
+Frontend menggunakan Next.js dan di-deploy melalui Vercel.
+
+**Konfigurasi deployment:**
+
+| Pengaturan | Nilai |
+|---|---|
+| Repository | `herzbay/signage-control-panel` |
+| Root Directory | `apps/web` |
+| Framework | Next.js |
+| Build Command | Default Next.js |
+| Deployment | Automatic deployment dari GitHub |
+
+**Environment Variables Vercel:**
+
+```env
+NEXT_PUBLIC_API_URL=https://your-railway-backend-domain
+NEXT_PUBLIC_SOCKET_URL=https://your-railway-backend-domain
+```
+
+URL frontend production:
+
+**[https://signage-panel.vercel.app](https://signage-panel.vercel.app)**
+
+### 2. Backend Deployment — Railway
+
+Backend menggunakan Express.js, Node.js, dan Socket.IO. Service backend di-deploy melalui Railway agar REST API dan koneksi WebSocket dapat berjalan pada server yang aktif.
+
+**Konfigurasi deployment:**
+
+| Pengaturan | Nilai |
+|---|---|
+| Repository | `herzbay/signage-control-panel` |
+| Root Directory | `apps/server` |
+| Build Command | `npm run build` |
+| Start Command | `npm start` |
+
+**Environment Variables Railway:**
+
+```env
+SUPABASE_URL=your_supabase_project_url
+SUPABASE_SECRET_KEY=your_supabase_secret_key
+JWT_SECRET=your_jwt_secret
+WEB_ORIGIN=https://signage-panel.vercel.app
+```
+
+Railway menyediakan variabel `PORT` secara otomatis untuk service deployment.
+
+### 3. Database & Storage — Supabase
+
+Supabase digunakan untuk:
+
+- PostgreSQL database.
+- Penyimpanan data perangkat, konten, administrator, dan relasi perangkat-konten.
+- Media storage untuk file gambar dan video.
+- Penyimpanan privat melalui bucket `signage-content`.
+- Signed URL untuk mengakses file media.
 
 ---
 
@@ -426,6 +514,7 @@ Komunikasi real-time menggunakan beberapa event berikut:
 Beberapa skenario pengujian yang dapat dilakukan:
 
 - [ ] Login administrator.
+- [ ] Dashboard menampilkan data perangkat dan konten.
 - [ ] Menambahkan, mengubah, dan menghapus perangkat.
 - [ ] Menambahkan, mengubah, dan menghapus konten.
 - [ ] Mengunggah gambar dan video.
@@ -445,6 +534,7 @@ Beberapa pengembangan yang dapat dilakukan untuk meningkatkan fungsionalitas apl
 
 - Implementasi device client berbasis Electron.
 - Pengembangan manajemen command perangkat yang lebih lengkap.
+- Pengembangan penjadwalan konten.
 
 ---
 
@@ -452,14 +542,9 @@ Beberapa pengembangan yang dapat dilakukan untuk meningkatkan fungsionalitas apl
 
 **Bayu Herlambang**
 
-Lulusan S1 Informatika | Full Stack Developer
-
 <p>
   <a href="https://bayuherlambang.my.id">
-    <img src="https://img.shields.io/badge/Portfolio-527279?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Portfolio" />
-  </a>
-  <a href="https://github.com/herzbay">
-    <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
+    <img src="https://img.shields.io/badge-Portfolio-527279?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Portfolio" />
   </a>
 </p>
 
