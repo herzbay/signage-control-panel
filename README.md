@@ -544,7 +544,10 @@ Beberapa pengembangan yang dapat dilakukan untuk meningkatkan fungsionalitas apl
 
 <p>
   <a href="https://bayuherlambang.my.id">
-    <img src="https://img.shields.io/badge-Portfolio-527279?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Portfolio" />
+    <img src="https://img.shields.io/badge/Portfolio-527279?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Portfolio" />
+  </a>
+  <a href="https://github.com/herzbay">
+    <img src="https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" />
   </a>
 </p>
 
